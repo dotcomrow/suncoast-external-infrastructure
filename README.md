@@ -78,3 +78,9 @@ RAM are variables so production growth does not require rebuilding the VM.
 
 Do not point this configuration at a new or empty state while the existing OCI
 resources still exist. Recover the retained HCP Terraform state first.
+
+## License
+
+Original work in this repository is licensed under the
+[GNU Affero General Public License, version 3 only](LICENSE) (`AGPL-3.0-only`).
+Third-party materials and files with separate license notices retain their own terms.
