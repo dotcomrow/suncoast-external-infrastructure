@@ -100,6 +100,17 @@ database cluster on its boot volume when the durable volume is missing.
   current endpoint without a manual Vault update.
 - NFS ingress is managed separately for the Directus uploads export.
 
+## SSH host trust
+
+Read the VM's Ed25519 host **public** key through an already trusted
+administrative connection or the OCI instance console. Save its first two
+OpenSSH fields as the HCP Terraform input
+`oracle_postgresql_ssh_host_public_key`. Terraform combines that key with the
+managed database address and writes the known-hosts entry to
+`secret/directus_db_ssh_known_hosts`, field `value`. Keycloak and its backup
+job use this entry for strict host verification. When replacing the VM,
+verify the new host key before updating the input and reconciling consumers.
+
 ## Deployment workflow
 
 Pushes that change `terraform/**` create speculative HCP Terraform plans. They
