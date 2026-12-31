@@ -6,6 +6,34 @@ resource names containing `directus_db` are retained to preserve resource
 addresses; the VM is the shared external PostgreSQL host for applications that
 contain non-reproducible data.
 
+## OCI API credential
+
+Store the complete credential in the `external-infrastructure-oci` secret in
+the platform's Google Secret Manager project. Use a JSON payload with these
+string fields:
+
+```json
+{
+  "tenancy_ocid": "<OCI tenancy OCID>",
+  "user_ocid": "<OCI user OCID>",
+  "fingerprint": "<API signing key fingerprint>",
+  "private_key": "<matching PEM private key with JSON-escaped newlines>",
+  "region": "<OCI region>",
+  "compartment_ocid": "<OCI compartment OCID>"
+}
+```
+
+The platform's secret sync writes this JSON string to the `value` field of
+`secret/external-infrastructure-oci` in Vault. The same sync populates Vault
+when the platform is rebuilt. For a rotation, update the fingerprint and
+private key together in one Secret Manager version, then run a Terraform plan
+after the new version appears in Vault.
+
+For the initial transition, populate the Secret Manager entry and verify the
+synced Vault record before merging the Terraform reader change. Keep the
+previous `secret/external-infrastructure/oci` record available through plan and
+apply verification.
+
 ## Managed architecture
 
 - `VM.Standard.E4.Flex` Ubuntu VM.
