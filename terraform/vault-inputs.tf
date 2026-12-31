@@ -2,7 +2,7 @@ provider "vault" {}
 
 data "vault_kv_secret_v2" "oci_credentials" {
   mount = "secret"
-  name  = "external-infrastructure/oci"
+  name  = "external-infrastructure-oci"
 }
 
 data "vault_kv_secret_v2" "directus_db_database" {
@@ -30,12 +30,15 @@ data "tls_public_key" "directus_db_tunnel" {
 }
 
 locals {
-  oci_tenancy_ocid     = trimspace(data.vault_kv_secret_v2.oci_credentials.data.tenancy_ocid)
-  oci_user_ocid        = trimspace(data.vault_kv_secret_v2.oci_credentials.data.user_ocid)
-  oci_fingerprint      = trimspace(data.vault_kv_secret_v2.oci_credentials.data.fingerprint)
-  oci_private_key      = data.vault_kv_secret_v2.oci_credentials.data.private_key
-  oci_region           = trimspace(data.vault_kv_secret_v2.oci_credentials.data.region)
-  oci_compartment_ocid = trimspace(data.vault_kv_secret_v2.oci_credentials.data.compartment_ocid)
+  # The platform Vault sync stores the Secret Manager payload under value.
+  oci_credentials = jsondecode(data.vault_kv_secret_v2.oci_credentials.data.value)
+
+  oci_tenancy_ocid     = trimspace(local.oci_credentials.tenancy_ocid)
+  oci_user_ocid        = trimspace(local.oci_credentials.user_ocid)
+  oci_fingerprint      = trimspace(local.oci_credentials.fingerprint)
+  oci_private_key      = local.oci_credentials.private_key
+  oci_region           = trimspace(local.oci_credentials.region)
+  oci_compartment_ocid = trimspace(local.oci_credentials.compartment_ocid)
 
   db_name_effective               = trimspace(data.vault_kv_secret_v2.directus_db_database.data.value)
   directus_db_user_effective      = trimspace(data.vault_kv_secret_v2.directus_db_user.data.value)
